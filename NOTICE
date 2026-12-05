@@ -1,0 +1,28 @@
+﻿Upstream attribution (public Kaggle sources)
+===========================================
+
+Selected scored submissions used public notebooks. This repository links to
+those sources instead of copying them.
+
+1. Submission 57394636
+   https://www.kaggle.com/code/goodpjw2008/rsna-knee-coatnet-r6-2-5d-mil-lb-0-958
+   License stated on Kaggle: Apache-2.0
+   Related dataset:
+   https://www.kaggle.com/datasets/goodpjw2008/rsna-knee-2-5d-convnext-reader
+
+2. Submission 57313017
+   Built from the public Heliosli blend-mine stack with a low-weight S6fall arm:
+   https://www.kaggle.com/code/heliosli/blend-mine-in-private-lb-luck-to-all-upvoters
+   S6fall weights (not redistributed here):
+   https://www.kaggle.com/datasets/nartaa/rsna-knee-s6fall-weights
+
+Original code in this repository
+================================
+
+  - src/rsna_knee/fuse_llm_labels.py
+  - src/rsna_knee/jpeg_utils.py
+  - src/rsna_knee/train_jpeg_warmstart.py
+  - src/rsna_knee/warmstart_plan.py
+
+These modules supported label fusion and warm-start experiments. They are not
+the notebooks that produced the selected 0.958 public submissions.
