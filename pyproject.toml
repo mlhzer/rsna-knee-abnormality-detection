@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rsna-knee"
+version = "0.1.0"
+description = "Original label-fusion and warm-start tooling from RSNA Knee Abnormality Detection (2026)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+  "numpy>=1.24",
+  "pandas>=2.0",
+  "scikit-learn>=1.3",
+]
+
+[project.optional-dependencies]
+train = [
+  "torch>=2.1",
+  "timm>=0.9",
+  "Pillow>=10.0",
+]
+dev = [
+  "pytest>=7.4",
+]
+
+[project.scripts]
+rsna-fuse-labels = "rsna_knee.fuse_llm_labels:main"
+rsna-warmstart-plan = "rsna_knee.warmstart_plan:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

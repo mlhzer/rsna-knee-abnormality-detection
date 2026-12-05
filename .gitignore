@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.env
+.env.*
+
+# Local experiment artifacts (never commit competition data)
+data/
+labels/
+*.csv
+!evidence/**/*.json
+*.pt
+*.pth
+*.ckpt
+*.dcm
+*.dicom
+*.jpeg
+*.jpg
+*.png
+*.nii
+*.nii.gz
+
+# Caches / local env
+.pytest_cache/
+*.egg-info/
+
+# OS / local editor junk
+.DS_Store
+Thumbs.db
+.idea/
+*.swp

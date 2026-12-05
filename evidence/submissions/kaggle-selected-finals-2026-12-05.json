@@ -1,0 +1,25 @@
+{
+  "retrieved_utc": "2026-12-05",
+  "source": "kaggle competitions submissions rsna-knee-abnormality-detection --csv",
+  "competition": "rsna-knee-abnormality-detection",
+  "competition_url": "https://www.kaggle.com/competitions/rsna-knee-abnormality-detection",
+  "selected_final_submissions": [
+    {
+      "ref": "57394636",
+      "date": "2026-10-19 11:30:19.397000",
+      "description": "SubW: goodpjw CoAtNet+R6+2.5D MIL public 0.958 recipe",
+      "status": "SubmissionStatus.COMPLETE",
+      "publicScore": "0.958",
+      "privateScore": "0.942"
+    },
+    {
+      "ref": "57313017",
+      "date": "2026-10-17 13:36:31.437000",
+      "description": "SubO: SubF 0.958 + nartaa S6fall 0.950 low-w multi-family blend",
+      "status": "SubmissionStatus.COMPLETE",
+      "publicScore": "0.958",
+      "privateScore": "0.943"
+    }
+  ],
+  "note": "Scores and metadata only. No prediction files, study identifiers, or notebook source are included."
+}
