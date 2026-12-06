@@ -80,7 +80,7 @@ flowchart TB
 
 ## Label-fusion methodology (original)
 
-Each source receives one scalar weight from its aggregate macro-AUC against gold-labelled rows. A missing or zero macro-AUC uses a 0.5 fallback, the weight is floored at 1e-3, and that same source-level weight is reused for every finding. Gold-labelled rows hard-override the fused values.
+Each source receives one scalar weight from its aggregate macro-AUC against the fully labelled training rows. A missing or zero macro-AUC uses a 0.5 fallback, the weight is floored at 1e-3, and that same source-level weight is reused for all 12 findings. Per-study fusion uses only finite source predictions; if none are available for a finding, the score defaults to 0.5. Gold-labelled rows then hard-override the fused values. The reported pre-override gold AUC is an in-sample diagnostic—not independent validation—because those same gold rows calibrate the source weights.
 
 ![Label-fusion pipeline schematic](docs/figures/label-fusion.png)
 
