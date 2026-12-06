@@ -23,7 +23,8 @@ flowchart TB
 Rules:
 
 - Inputs are paths **you** supply (not shipped here)
-- Each source gets one scalar weight from its aggregate macro-AUC across findings against gold-labelled rows.
+- For each source, calculate ROC-AUC per finding on the source/gold ID overlap; findings without both gold classes in that overlap are skipped. The source macro-AUC is the mean of the remaining finding AUCs.
+- Each source gets one scalar weight from that aggregate macro-AUC.
 - The weight is `max(macro_auc_vs_gold or 0.5, 1e-3)`: a missing or zero macro-AUC falls back to `0.5`, and the final weight has a `1e-3` floor.
 - The same source-level weight is reused for each finding; each cell's weighted average uses only sources with a finite value.
 - `label_disagreement` = mean per-finding std across sources
@@ -31,8 +32,6 @@ Rules:
 - `fused_quality_vs_gold` is calculated **before** that override. It is still an in-sample diagnostic, not independent validation, because the same gold-labelled rows are used to estimate source weights.
 - The output study-ID universe is the union of IDs present in the supplied source tables; a gold row absent from every source is not added to the output.
 
-
-**Validation caveat.** Source weights are calibrated on the gold-labelled subset. The reported `fused_quality_vs_gold` is calculated before hard override to avoid a tautological score, but it remains an in-sample diagnostic because it uses the same gold rows as calibration. It is not a held-out validation result.
 
 Synthetic walkthrough: [`examples/synthetic_fusion.md`](examples/synthetic_fusion.md)
 
