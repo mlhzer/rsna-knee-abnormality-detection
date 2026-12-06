@@ -18,15 +18,30 @@ Not an official RSNA or Kaggle repository.
 
 ---
 
+## Original vs adapted (critical)
+
+| | **Adapted — produced the selected scores** | **Original — in this repository** |
+| --- | --- | --- |
+| Role | Public Kaggle multi-reader notebooks run offline on GPU | Soft-label fusion + JPEG warm-start MIL tooling |
+| Selected public / private | **0.958** / **0.942–0.943** | Did **not** beat that ceiling in scored blends |
+| Code location | Linked upstream only ([`NOTICE`](NOTICE)) | [`src/rsna_knee/`](src/rsna_knee/) + tests |
+| What to cite for the numbers | Upstream notebook authors + this entry’s Kaggle refs | This repo’s engineering + negative warm-start result |
+
+The leaderboard numbers below measure the **adapted** stacks.  
+The modules in `src/` are genuine ML engineering; they are **not** what those numbers came from.
+
+---
+
 ## For reviewers (60 seconds)
 
 | Question | Answer |
 | --- | --- |
 | What scored? | Two selected finals: **public 0.958**, **private 0.942 / 0.943** |
+| Did original fusion / warm-start produce those scores? | **No** — adapted public notebooks did |
 | Where is the scoring code? | Public Kaggle notebooks (linked below). Not copied into this repo. |
-| What is original here? | Soft-label fusion + JPEG warm-start MIL tooling |
+| What is original here? | Reliability-weighted label fusion, gold override, slice-attention warm-start |
 | Can I run tests with no MRI data? | **Yes** — `pip install -e . && pytest -q` |
-| Can I rerun the 0.958 stack from this clone alone? | **No** — that stack needs Kaggle datasets/weights. Open the upstream notebooks on Kaggle. |
+| Can I rerun the 0.958 stack from this clone alone? | **No** — open the upstream notebooks on Kaggle |
 | Is competition data here? | **No** |
 
 ---
@@ -45,17 +60,47 @@ Receipt: [`evidence/submissions/kaggle-selected-finals-2026-12-05.json`](evidenc
 
 ```mermaid
 flowchart TB
-  subgraph kaggle [Easiest path to the scored stacks]
-    U1[Upstream public notebooks] --> KG[Run on Kaggle GPU internet off]
+  subgraph adapted [Adapted path — selected scores]
+    U1[Upstream public notebooks] --> KG[Kaggle GPU internet off]
     KG --> SUB[submission.csv]
     SUB --> SCR["Public 0.958 / Private 0.942–0.943"]
   end
-  subgraph local [This repository]
+  subgraph original [Original path — this repository]
     FUSE[Label fusion] --> WARM[JPEG warm-start MIL]
-    WARM -.->|research blends only| SCR
-    TEST[pytest synthetic tests] --> OK[No competition data required]
+    WARM -.->|scored research blends; did not beat 0.958| SCR
+    TEST[pytest on synthetic data] --> OK[No competition data required]
   end
 ```
+
+---
+
+## Label-fusion methodology (original)
+
+```mermaid
+flowchart TB
+  A[LLM soft-label table A] --> Q[Macro AUC vs gold rows]
+  B[LLM soft-label table B] --> Q
+  C[LLM soft-label table C] --> Q
+  Q --> W[Reliability weights]
+  W --> M[Per-finding weighted mean]
+  G[Gold-labelled rows] --> H[Hard override]
+  M --> H
+  H --> F[fused_soft_labels.csv + fusion_report.json]
+```
+
+Full detail: [`docs/methodology.md`](docs/methodology.md)  
+Synthetic input / output walkthrough: [`docs/examples/synthetic_fusion.md`](docs/examples/synthetic_fusion.md)
+
+---
+
+## What warm-start taught (why it did not beat the baselines)
+
+1. Soft report labels remain noisy on hard findings; fusion helps targets but does not create a stronger reader overnight.
+2. Another same-family vision vote into a mature public ensemble was correlated — low-weight blends tied; replacement hurt on public and private.
+3. Final-week JPEG warm-start could not match the training depth behind the public 0.958 notebooks.
+4. Correct finals choice: strongest reproducible public stacks (with diversity), not the warm-start research arm.
+
+Narrative: [`docs/case-study.md`](docs/case-study.md)
 
 ---
 
@@ -73,25 +118,21 @@ pip install -e .
 pytest -q
 ```
 
-Expected: all tests pass. No MRI, no Kaggle login, no weights.
-
-Full guide: [`docs/QUICKSTART.md`](docs/QUICKSTART.md)
+Expected: all tests pass. No MRI, no Kaggle login, no weights.  
+Guide: [`docs/QUICKSTART.md`](docs/QUICKSTART.md)
 
 ### B. Inspect / rerun the scored 0.958 stacks (Kaggle)
-
-The selected finals were adaptations of public notebooks. The lowest-friction path is Kaggle itself (GPU, attached datasets, competition rules already enforced):
 
 | Ref | Open on Kaggle |
 | --- | --- |
 | `57394636` | [goodpjw2008 — CoAtNet + R6 + 2.5D MIL](https://www.kaggle.com/code/goodpjw2008/rsna-knee-coatnet-r6-2-5d-mil-lb-0-958) |
 | `57313017` | [heliosli — blend-mine](https://www.kaggle.com/code/heliosli/blend-mine-in-private-lb-luck-to-all-upvoters) (+ [S6fall weights](https://www.kaggle.com/datasets/nartaa/rsna-knee-s6fall-weights)) |
 
-Step-by-step: [`docs/REPRODUCE_SCORES.md`](docs/REPRODUCE_SCORES.md)  
-Attribution: [`NOTICE`](NOTICE)
+Steps: [`docs/REPRODUCE_SCORES.md`](docs/REPRODUCE_SCORES.md) · Attribution: [`NOTICE`](NOTICE)
 
 ### C. Run label fusion / warm-start (optional research)
 
-Requires **your own** copies of allowed inputs (not shipped here):
+Requires **your own** allowed inputs (not shipped here):
 
 ```bash
 python -m rsna_knee.fuse_llm_labels \
@@ -106,7 +147,7 @@ python -m rsna_knee.warmstart_plan
 
 ---
 
-## What is original in this repository
+## Original modules in this repository
 
 | Module | Role |
 | --- | --- |
@@ -115,11 +156,7 @@ python -m rsna_knee.warmstart_plan
 | `src/rsna_knee/train_jpeg_warmstart.py` | Slice-attention MIL warm-start trainer |
 | `src/rsna_knee/warmstart_plan.py` | Printed training recipe |
 
-Warm-start blends using this trainer were scored in-competition; they did not beat the **0.958** public ceiling of the selected finals.
-
-- Case study: [`docs/case-study.md`](docs/case-study.md)
-- Methodology: [`docs/methodology.md`](docs/methodology.md)
-- Compliance boundary: [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md)
+Docs index: [`docs/README.md`](docs/README.md) · Compliance: [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md)
 
 ---
 

@@ -12,13 +12,23 @@
 
 Scored work happened in October 2026. Sensitive competition assets stay out of this public GitHub repository; upstream scoring notebooks are linked.
 
+## Original vs adapted (read this first)
+
+| | Original in this repo | Adapted (selected finals) |
+| --- | --- | --- |
+| What | Label fusion + JPEG warm-start MIL | Public multi-reader Kaggle notebooks |
+| Produced the selected 0.958 / 0.943? | **No** | **Yes** |
+| Where to look | `src/rsna_knee/`, tests, methodology | Upstream links in `NOTICE` / README |
+
+Do not treat the selected leaderboard numbers as proof that the warm-start trainer won. They measure the adapted stacks.
+
 ## Problem
 
 Detect twelve clinically important knee abnormalities from multi-series MRI.  
 Metric: macro-averaged ROC AUC over the twelve findings.  
 Only 58 of 4,407 training studies carry expert gold labels; the rest rely on report-derived soft labels.
 
-## What was built here
+## What was built here (original)
 
 1. **Label fusion** — reliability-weighted average of public LLM report-label tables, with hard override from gold rows.
 2. **JPEG warm-start trainer** — slice-attention MIL on public preprocessed JPEGs, gold held out of training by default, gold-row AUC used as a guard.
@@ -49,9 +59,16 @@ Notebooks and weights are linked, not republished.
 
 These are API scores for the selected submissions. They are not a prize claim.
 
-## Lessons
+## Warm-start lessons (why it did not beat 0.958)
+
+1. **Supervision ceiling.** Soft labels from reports disagree with gold on hard findings. Fusion improves targets; it does not create a private reader stronger than mature public stacks overnight.
+2. **Correlation.** Blending another same-family vision reader into an already strong CoAtNet + ConvNeXt ensemble added little new signal; mid-weight or replacement blends hurt.
+3. **Time / data.** Final-week JPEG warm-start could not match the training recipe and weight quality behind the public 0.958 notebooks.
+4. **Selection honesty.** The correct finals choice was the strongest reproducible public stacks (with diversity between the two slots), not the warm-start research arm.
+
+## Broader lessons
 
 - Public reproducible stacks clustered near **0.958** public for this entry’s selected pair; private landed near **0.942–0.943**
 - Family diversity matters more than another copy of the same CoAtNet/Raptor blend
-- Soft report labels are noisy on hard findings; gold hard-override is necessary but small (58 studies)
-- A warm-started private reader was a useful research probe; under final-week constraints it did not beat the best public recipe
+- Gold hard-override is necessary but small (58 studies)
+- Publishing negative results (warm-start did not lift) is part of rigorous ML engineering
