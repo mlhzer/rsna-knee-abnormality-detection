@@ -101,6 +101,16 @@ def fuse_sources(
         stds.append(np.nanstd(stack, axis=0))
     fused["label_disagreement"] = np.nanmean(np.vstack(stds), axis=0)
 
+    # Evaluate the weighted soft labels before the hard override. Computing
+    # this after the override would score copied gold labels against themselves
+    # and produce a tautological (usually perfect) in-sample AUC.
+    gold_fused = gold.merge(fused, on=UID, suffixes=("_g", "_f"))
+    y_true = gold_fused[[f"{c}_g" for c in LABELS]].copy()
+    y_true.columns = LABELS
+    y_pred = gold_fused[[f"{c}_f" for c in LABELS]].copy()
+    y_pred.columns = LABELS
+    fused_q = macro_auc(y_true, y_pred)
+
     fused = fused.set_index(UID)
     gold_i = gold.set_index(UID)
     for uid in gold_i.index:
@@ -110,23 +120,18 @@ def fuse_sources(
     fused = fused.reset_index()
     fused["is_gold"] = fused[UID].isin(set(gold[UID])).astype(int)
 
-    m = gold.merge(fused, on=UID, suffixes=("_g", "_f"))
-    y_true = m[[f"{c}_g" for c in LABELS]].copy()
-    y_true.columns = LABELS
-    y_pred = m[[f"{c}_f" for c in LABELS]].copy()
-    y_pred.columns = LABELS
-    fused_q = macro_auc(y_true, y_pred)
-
     report = {
         "n_studies": int(len(fused)),
         "n_gold": int(len(gold)),
         "source_weights": weights,
         "source_quality_vs_gold": quality,
         "fused_quality_vs_gold": fused_q,
+        "fused_quality_stage": "pre_gold_override_in_sample",
         "output": "fused_soft_labels.csv",
         "notes": [
             "Soft labels = reliability-weighted mean of the provided LLM sources",
             "Gold rows hard-override fused values",
+            "fused_quality_vs_gold is measured before override on the same gold rows used for source calibration; it is in-sample, not independent validation",
             "Not a guarantee of leaderboard lift; intended for warm-start fine-tune only",
         ],
     }
@@ -160,7 +165,7 @@ def main(argv: list[str] | None = None) -> None:
     for name, q in report["source_quality_vs_gold"].items():
         macro = q.get("macro")
         print(f"{name}: macro AUC vs gold = {macro}")
-    print(f"FUSED: macro AUC vs gold = {report['fused_quality_vs_gold'].get('macro')}")
+    print(f"PRE-OVERRIDE IN-SAMPLE FUSED AUC: {report['fused_quality_vs_gold'].get('macro')}")
     print(f"wrote {out_csv.name}")
     print(f"wrote {out_json.name}")
 
