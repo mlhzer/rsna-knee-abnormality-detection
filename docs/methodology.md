@@ -5,7 +5,7 @@ It is **not** the pipeline that produced the selected 0.958 public / 0.942–0.9
 
 ## Soft-label fusion
 
-![Label-fusion pipeline schematic](figures/label-fusion.svg)
+![Label-fusion pipeline schematic](figures/label-fusion.png)
 
 ```mermaid
 flowchart TB
@@ -32,7 +32,7 @@ Synthetic walkthrough: [`examples/synthetic_fusion.md`](examples/synthetic_fusio
 
 ## Warm-start trainer
 
-![Warm-start MIL schematic](figures/warmstart-mil.svg)
+![Warm-start MIL schematic](figures/warmstart-mil.png)
 
 ```mermaid
 flowchart LR

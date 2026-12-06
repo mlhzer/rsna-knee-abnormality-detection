@@ -30,7 +30,7 @@ Not an official RSNA or Kaggle repository.
 The leaderboard numbers below measure the **adapted** stacks.  
 The modules in `src/` are genuine ML engineering; they are **not** what those numbers came from.
 
-![Original versus adapted contributions](docs/figures/original-vs-adapted.svg)
+![Original versus adapted contributions](docs/figures/original-vs-adapted.png)
 
 ---
 
@@ -78,7 +78,7 @@ flowchart TB
 
 ## Label-fusion methodology (original)
 
-![Label-fusion pipeline schematic](docs/figures/label-fusion.svg)
+![Label-fusion pipeline schematic](docs/figures/label-fusion.png)
 
 Mermaid twin + rules: [`docs/methodology.md`](docs/methodology.md)  
 Synthetic input / output walkthrough: [`docs/examples/synthetic_fusion.md`](docs/examples/synthetic_fusion.md)
@@ -87,7 +87,7 @@ Synthetic input / output walkthrough: [`docs/examples/synthetic_fusion.md`](docs
 
 ## What warm-start taught (why it did not beat the baselines)
 
-![Warm-start MIL schematic](docs/figures/warmstart-mil.svg)
+![Warm-start MIL schematic](docs/figures/warmstart-mil.png)
 
 1. Soft report labels remain noisy on hard findings; fusion helps targets but does not create a stronger reader overnight.
 2. Another same-family vision vote into a mature public ensemble was correlated — low-weight blends tied; replacement hurt on public and private.

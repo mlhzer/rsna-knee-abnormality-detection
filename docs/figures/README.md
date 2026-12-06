@@ -1,11 +1,16 @@
 # Figures
 
-Static SVG schematics for reviewers. They contain **no** medical images, study identifiers, competition CSVs, or model weights.
+Schematics for reviewers. They contain **no** medical images, study identifiers, competition CSVs, or model weights.
 
 | File | Purpose |
 | --- | --- |
-| [original-vs-adapted.svg](original-vs-adapted.svg) | Contribution split vs selected scores |
-| [label-fusion.svg](label-fusion.svg) | Original soft-label fusion pipeline |
-| [warmstart-mil.svg](warmstart-mil.svg) | Original warm-start MIL sketch |
+| [original-vs-adapted.png](original-vs-adapted.png) | Contribution split vs selected scores |
+| [label-fusion.png](label-fusion.png) | Original soft-label fusion pipeline |
+| [warmstart-mil.png](warmstart-mil.png) | Original warm-start MIL sketch |
 
-All figures are hand-authored SVG (MIT, same as this repository’s original docs).
+PNG is used in the README because GitHub Markdown often fails to display relative `.svg` embeds.  
+Optional SVG sources remain alongside for editing. Regenerate PNGs with:
+
+```bash
+python docs/figures/_render_pngs.py
+```

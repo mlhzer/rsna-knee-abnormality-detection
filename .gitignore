@@ -26,6 +26,7 @@ labels/
 *.jpeg
 *.jpg
 *.png
+!docs/figures/*.png
 *.nii
 *.nii.gz
 
