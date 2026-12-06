@@ -30,6 +30,8 @@ Not an official RSNA or Kaggle repository.
 The leaderboard numbers below measure the **adapted** stacks.  
 The modules in `src/` are genuine ML engineering; they are **not** what those numbers came from.
 
+![Original versus adapted contributions](docs/figures/original-vs-adapted.svg)
+
 ---
 
 ## For reviewers (60 seconds)
@@ -76,31 +78,23 @@ flowchart TB
 
 ## Label-fusion methodology (original)
 
-```mermaid
-flowchart TB
-  A[LLM soft-label table A] --> Q[Macro AUC vs gold rows]
-  B[LLM soft-label table B] --> Q
-  C[LLM soft-label table C] --> Q
-  Q --> W[Reliability weights]
-  W --> M[Per-finding weighted mean]
-  G[Gold-labelled rows] --> H[Hard override]
-  M --> H
-  H --> F[fused_soft_labels.csv + fusion_report.json]
-```
+![Label-fusion pipeline schematic](docs/figures/label-fusion.svg)
 
-Full detail: [`docs/methodology.md`](docs/methodology.md)  
+Mermaid twin + rules: [`docs/methodology.md`](docs/methodology.md)  
 Synthetic input / output walkthrough: [`docs/examples/synthetic_fusion.md`](docs/examples/synthetic_fusion.md)
 
 ---
 
 ## What warm-start taught (why it did not beat the baselines)
 
+![Warm-start MIL schematic](docs/figures/warmstart-mil.svg)
+
 1. Soft report labels remain noisy on hard findings; fusion helps targets but does not create a stronger reader overnight.
 2. Another same-family vision vote into a mature public ensemble was correlated — low-weight blends tied; replacement hurt on public and private.
 3. Final-week JPEG warm-start could not match the training depth behind the public 0.958 notebooks.
 4. Correct finals choice: strongest reproducible public stacks (with diversity), not the warm-start research arm.
 
-Narrative: [`docs/case-study.md`](docs/case-study.md)
+Narrative: [`docs/case-study.md`](docs/case-study.md) · All figures: [`docs/figures/`](docs/figures/)
 
 ---
 

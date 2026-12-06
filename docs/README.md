@@ -8,4 +8,5 @@
 | [case-study.md](case-study.md) | Original vs adapted, warm-start lessons, results |
 | [methodology.md](methodology.md) | Fusion figure + warm-start details |
 | [examples/synthetic_fusion.md](examples/synthetic_fusion.md) | Synthetic input / output for fusion |
+| [figures/](figures/) | Safe SVG schematics (no medical images) |
 | [COMPLIANCE.md](COMPLIANCE.md) | What is included / excluded and why |
