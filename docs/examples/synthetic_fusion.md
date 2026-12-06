@@ -60,6 +60,7 @@ Gold rows are hard-overridden. Soft rows are a reliability-weighted mean;
   "n_gold": 2,
   "source_weights": { "source_a": 0.91, "source_b": 0.72 },
   "fused_quality_vs_gold": { "macro": 1.0 },
+  "fused_quality_stage": "pre_gold_override_in_sample",
   "output": "fused_soft_labels.csv"
 }
 ```
@@ -67,3 +68,5 @@ Gold rows are hard-overridden. Soft rows are a reliability-weighted mean;
 Absolute machine paths are never written into the report.
 
 The unit tests in `tests/test_fuse_llm_labels.py` exercise this behaviour on synthetic frames end-to-end.
+
+**Interpretation:** this AUC is computed from the weighted predictions before gold hard-override. It remains an in-sample diagnostic because the same gold rows determine source weights; do not cite it as independent validation.
