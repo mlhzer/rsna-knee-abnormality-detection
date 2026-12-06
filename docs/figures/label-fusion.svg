@@ -30,9 +30,9 @@
       .small { font: 400 14px Inter, "Helvetica Neue", Arial, sans-serif; }
       .small-strong { font: 600 14px Inter, "Helvetica Neue", Arial, sans-serif; }
       .tiny { font: 400 12px Inter, "Helvetica Neue", Arial, sans-serif; }
-      .math { font: 500 19px "Cambria Math", Cambria, "Times New Roman", serif; fill: #263746; }
-      .math-small { font: 500 16px "Cambria Math", Cambria, "Times New Roman", serif; fill: #263746; }
-      .math-large { font: 500 21px "Cambria Math", Cambria, "Times New Roman", serif; fill: #263746; }
+      .math { font: 500 18px Georgia, "Times New Roman", serif; fill: #263746; }
+      .math-small { font: 500 15px Georgia, "Times New Roman", serif; fill: #263746; }
+      .math-large { font: 500 18px Georgia, "Times New Roman", serif; fill: #263746; }
       .arrow { stroke: #8295a4; stroke-width: 2.3; fill: none; }
       .route { stroke: #8295a4; stroke-width: 2; fill: none; }
       .gold-route { stroke: #78968d; stroke-width: 2; stroke-dasharray: 7 6; fill: none; }
@@ -90,7 +90,7 @@
   <text x="98" y="352" class="kicker blue">TRAINING LABELS</text>
   <rect x="96" y="370" width="348" height="111" rx="7" class="gold-card"/>
   <text x="116" y="399" class="body-strong ink">Gold-labelled subset  G</text>
-  <text x="116" y="426" class="math">G = { i : all 12 yᵢⱼ are non-missing }</text>
+  <text x="116" y="426" class="math">G = { i : all 12 y(i,j) are non-missing }</text>
   <text x="116" y="454" class="small muted">Rows with a complete set of target labels.</text>
 
   <text x="98" y="520" class="kicker blue">SOFT-LABEL SOURCE TABLES</text>
@@ -115,73 +115,74 @@
   <text x="536" y="352" class="kicker blue">CALIBRATION ON SOURCE–GOLD OVERLAP</text>
   <rect x="534" y="370" width="348" height="76" rx="7" class="card"/>
   <text x="554" y="399" class="body-strong ink">For each source s, join by study ID</text>
-  <text x="554" y="425" class="math-small">G ∩ IDs(Sₛ)</text>
+  <text x="554" y="425" class="math-small">G intersect IDs(S_s)</text>
 
   <text x="536" y="484" class="small-strong ink">1. ROC-AUC for each evaluable finding j</text>
   <rect x="534" y="500" width="348" height="87" rx="7" class="formula-card"/>
-  <text x="556" y="535" class="math-large">Aₛⱼ = ROC-AUC(yᵢⱼ, pₛᵢⱼ)</text>
+  <text x="556" y="535" class="math-large">AUC_sj = ROC-AUC(y(i,j), p_s(i,j))</text>
   <text x="556" y="564" class="small muted">On joined rows; both gold classes must be present.</text>
 
   <text x="536" y="628" class="small-strong ink">2. Macro-average valid finding AUCs</text>
   <rect x="534" y="644" width="348" height="77" rx="7" class="formula-card"/>
-  <text x="556" y="691" class="math-large">mₛ = (1 / |Vₛ|) · Σⱼ∈Vₛ Aₛⱼ</text>
+  <text x="556" y="691" class="math-large">m_s = (1 / |V_s|) sum_{j in V_s} AUC_sj</text>
 
   <text x="536" y="760" class="small-strong ink">3. Convert quality to a scalar weight</text>
   <rect x="534" y="777" width="348" height="108" rx="7" fill="#f0f4f7" stroke="#d4dfe6" stroke-width="1.4"/>
-  <text x="556" y="814" class="math-large">wₛ = max(m̃ₛ, 10⁻³)</text>
-  <text x="556" y="842" class="small muted">Missing or zero mₛ → m̃ₛ = 0.5.</text>
-  <text x="556" y="865" class="small muted">Otherwise m̃ₛ = mₛ; then apply the 10⁻³ floor.</text>
+  <text x="556" y="814" class="math-large">w_s = max(m_tilde_s, 0.001)</text>
+  <text x="556" y="842" class="small muted">If m_s is missing or zero: m_tilde_s = 0.5.</text>
+  <text x="556" y="865" class="small muted">Otherwise m_tilde_s = m_s; then apply the 0.001 floor.</text>
   <text x="536" y="900" class="small muted">One scalar weight per source; reused for all 12 findings.</text>
 
   <!-- Panel 3: fusion -->
   <text x="974" y="352" class="kicker sage">WEIGHTED SCORE PER STUDY AND FINDING</text>
   <rect x="972" y="370" width="348" height="246" rx="7" class="formula-card"/>
-  <text x="994" y="408" class="math-large">p̂ᵢⱼ =</text>
-  <text x="1087" y="400" class="math-small">Σₛ wₛ pₛᵢⱼ  𝟙[pₛᵢⱼ finite]</text>
-  <line x1="1084" y1="414" x2="1296" y2="414" stroke="#526775" stroke-width="1.4"/>
-  <text x="1101" y="441" class="math-small">Σₛ wₛ  𝟙[pₛᵢⱼ finite]</text>
-  <text x="994" y="483" class="math-small">when the denominator is positive</text>
-  <line x1="994" y1="500" x2="1298" y2="500" class="rule"/>
-  <text x="994" y="538" class="math-large">p̂ᵢⱼ = 0.5</text>
-  <text x="1100" y="538" class="small muted">if no source score is finite</text>
-  <text x="994" y="582" class="small muted">The same wₛ values are used for every finding.</text>
+  <text x="994" y="408" class="math-large">p_fused(i,j) =</text>
+  <text x="994" y="440" class="math-small">sum_{s in F_ij} w_s * p_s(i,j)</text>
+  <line x1="994" y1="451" x2="1298" y2="451" stroke="#526775" stroke-width="1.4"/>
+  <text x="994" y="478" class="math-small">sum_{s in F_ij} w_s</text>
+  <text x="994" y="508" class="small muted">F_ij = sources with a finite p_s(i,j).</text>
+  <line x1="994" y1="522" x2="1298" y2="522" class="rule"/>
+  <text x="994" y="557" class="math-large">If F_ij is empty: p_fused(i,j) = 0.5</text>
+  <text x="994" y="590" class="small muted">The same w_s values are used for every finding.</text>
 
-  <text x="974" y="656" class="small-strong ink">Inter-source disagreement (before override)</text>
+  <text x="974" y="656" class="small-strong ink">Disagreement diagnostic D(i) (before override)</text>
   <rect x="972" y="674" width="348" height="157" rx="7" class="card"/>
-  <text x="994" y="711" class="math-large">dᵢⱼ = nanstdₛ(pₛᵢⱼ)</text>
-  <text x="994" y="747" class="math-large">Dᵢ = nanmeanⱼ(dᵢⱼ)</text>
+  <text x="994" y="711" class="math-large">d(i,j) = nanstd_s[p_s(i,j)]</text>
+  <text x="994" y="747" class="math-large">D(i) = nanmean_j[d(i,j)]</text>
   <line x1="994" y1="765" x2="1298" y2="765" class="rule"/>
-  <text x="994" y="792" class="small muted">Population SD across sources; missing scores ignored.</text>
-  <text x="994" y="814" class="small muted">Then mean across findings, ignoring missing values.</text>
+  <text x="994" y="792" class="small muted">Population SD across available source scores.</text>
+  <text x="994" y="814" class="small muted">Mean across findings with defined SD.</text>
   <text x="974" y="878" class="small muted">Fusion output IDs = union of IDs across source tables.</text>
 
   <!-- Panel 4: hard override and outputs -->
   <text x="1412" y="352" class="kicker blue">ROW-WISE POST-PROCESSING</text>
   <rect x="1410" y="370" width="414" height="205" rx="7" class="gold-card"/>
   <text x="1432" y="402" class="body-strong sage">If output study i belongs to G</text>
-  <text x="1432" y="439" class="math-large">p̃ᵢⱼ ← yᵢⱼ</text>
-  <text x="1432" y="477" class="math">Dᵢ ← 0</text>
-  <text x="1432" y="515" class="math">is_gold ← 1</text>
+  <text x="1432" y="439" class="math-large">p_final(i,j) = y(i,j)</text>
+  <text x="1432" y="477" class="math">D(i) = 0</text>
+  <text x="1432" y="515" class="math">is_gold = 1</text>
   <text x="1432" y="551" class="small muted">Gold values replace all fused target scores.</text>
 
   <rect x="1410" y="593" width="414" height="111" rx="7" class="card"/>
-  <text x="1432" y="625" class="body-strong ink">Otherwise (i ∉ G)</text>
-  <text x="1432" y="657" class="math">p̃ᵢⱼ = p̂ᵢⱼ</text>
-  <text x="1432" y="683" class="math">Dᵢ unchanged  ·  is_gold = 0</text>
+  <text x="1432" y="625" class="body-strong ink">Otherwise (i not in G)</text>
+  <text x="1432" y="657" class="math">p_final(i,j) = p_fused(i,j)</text>
+  <text x="1432" y="683" class="math">D(i) unchanged  ·  is_gold = 0</text>
 
   <text x="1412" y="751" class="kicker blue">WRITTEN ARTIFACTS</text>
   <rect x="1410" y="770" width="414" height="56" rx="6" class="formula-card"/>
-  <text x="1432" y="804" class="code">fused_soft_labels.csv</text>
+  <text x="1432" y="795" class="code">fused_soft_labels.csv</text>
+  <text x="1432" y="816" class="tiny muted">12 target scores · label_disagreement · is_gold</text>
   <rect x="1410" y="840" width="414" height="56" rx="6" class="formula-card"/>
-  <text x="1432" y="874" class="code">fusion_report.json</text>
+  <text x="1432" y="865" class="code">fusion_report.json</text>
+  <text x="1432" y="886" class="tiny muted">counts · source AUCs and weights · pre-override in-sample AUC</text>
 
   <!-- Stage connectors -->
   <path d="M470 558 H500" class="arrow" marker-end="url(#arrowhead)"/>
   <text x="485" y="535" text-anchor="middle" class="tiny muted">ID join</text>
   <path d="M908 558 H938" class="arrow" marker-end="url(#arrowhead)"/>
-  <text x="923" y="535" text-anchor="middle" class="tiny muted">wₛ</text>
+  <text x="923" y="535" text-anchor="middle" class="tiny muted">w_s</text>
   <path d="M1346 558 H1376" class="arrow" marker-end="url(#arrowhead)"/>
-  <text x="1361" y="535" text-anchor="middle" class="tiny muted">p̂, D</text>
+  <text x="1361" y="535" text-anchor="middle" class="tiny muted">p_fused, D</text>
 
   <!-- Shared gold-label role and interpretation -->
   <text x="960" y="958" text-anchor="middle" class="small sage">The same gold subset G is used for two separate steps: source calibration (2) and hard override (4).</text>
@@ -189,7 +190,7 @@
   <!-- Definitions and interpretation -->
   <line x1="76" y1="1001" x2="1844" y2="1001" class="rule"/>
   <text x="78" y="1040" class="kicker blue">NOTATION &amp; DATA HANDLING</text>
-  <text x="78" y="1072" class="small ink">i: study · j: finding (1–12) · s: source · Vₛ: findings with both gold classes in the source overlap</text>
+  <text x="78" y="1072" class="small ink">i: study · j: finding (1–12) · s: source · V_s: findings with both gold classes in the source overlap</text>
   <text x="78" y="1100" class="small muted">Predictions are numeric-coerced; duplicate source IDs keep the last row. Output IDs are the union of IDs in the supplied source tables.</text>
 
   <rect x="76" y="1132" width="1768" height="105" rx="8" class="warning-card"/>
