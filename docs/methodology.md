@@ -5,6 +5,8 @@ It is **not** the pipeline that produced the selected 0.958 public / 0.942–0.9
 
 ## Soft-label fusion
 
+![Label-fusion pipeline schematic](figures/label-fusion.svg)
+
 ```mermaid
 flowchart TB
   A[Public LLM soft-label table A] --> Q[Score each source vs gold rows<br/>macro ROC-AUC]
@@ -29,6 +31,8 @@ Rules:
 Synthetic walkthrough: [`examples/synthetic_fusion.md`](examples/synthetic_fusion.md)
 
 ## Warm-start trainer
+
+![Warm-start MIL schematic](figures/warmstart-mil.svg)
 
 ```mermaid
 flowchart LR

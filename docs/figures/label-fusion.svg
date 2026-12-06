@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="420" viewBox="0 0 920 420" role="img" aria-labelledby="title desc">
+  <title id="title">Label-fusion pipeline</title>
+  <desc id="desc">Reliability-weighted fusion of public LLM soft-label tables with hard override from gold-labelled rows. Synthetic schematic only; no medical images.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+    <style>
+      .box { fill:#f8fafc; stroke:#334155; stroke-width:2; rx:10; }
+      .box-gold { fill:#ecfdf5; stroke:#047857; stroke-width:2; rx:10; }
+      .box-out { fill:#eff6ff; stroke:#1d4ed8; stroke-width:2; rx:10; }
+      .box-mid { fill:#fff7ed; stroke:#c2410c; stroke-width:2; rx:10; }
+      .t { font-family: ui-sans-serif, system-ui, Segoe UI, sans-serif; fill:#0f172a; }
+      .h { font-size:15px; font-weight:700; }
+      .s { font-size:12px; fill:#475569; }
+      .cap { font-size:13px; font-weight:600; fill:#334155; }
+      .note { font-size:11px; fill:#64748b; }
+    </style>
+  </defs>
+  <rect width="920" height="420" fill="#ffffff"/>
+  <text x="28" y="36" class="t h">Original tooling  soft-label fusion (schematic)</text>
+  <text x="28" y="56" class="t note">No MRI · no study identifiers · no competition CSVs in this figure</text>
+
+  <rect class="box" x="40" y="90" width="180" height="64"/>
+  <text x="55" y="118" class="t h">LLM table A</text>
+  <text x="55" y="138" class="t s">soft labels</text>
+
+  <rect class="box" x="40" y="170" width="180" height="64"/>
+  <text x="55" y="198" class="t h">LLM table B</text>
+  <text x="55" y="218" class="t s">soft labels</text>
+
+  <rect class="box" x="40" y="250" width="180" height="64"/>
+  <text x="55" y="278" class="t h">LLM table C</text>
+  <text x="55" y="298" class="t s">soft labels</text>
+
+  <rect class="box-gold" x="40" y="340" width="180" height="50"/>
+  <text x="55" y="370" class="t h">Gold-labelled rows</text>
+
+  <line x1="220" y1="122" x2="290" y2="200" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="220" y1="202" x2="290" y2="210" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="220" y1="282" x2="290" y2="220" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect class="box-mid" x="300" y="160" width="220" height="100"/>
+  <text x="320" y="195" class="t h">Reliability weights</text>
+  <text x="320" y="218" class="t s">w = max(AUC vs gold, µ)</text>
+  <text x="320" y="238" class="t s">per-finding weighted mean</text>
+
+  <line x1="520" y1="210" x2="590" y2="210" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="220" y1="365" x2="640" y2="280" stroke="#047857" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+
+  <rect class="box-out" x="600" y="150" width="280" height="140"/>
+  <text x="620" y="185" class="t h">Hard override + outputs</text>
+  <text x="620" y="210" class="t s">gold rows replace fused values</text>
+  <text x="620" y="232" class="t s">is_gold = 1 · disagreement = 0</text>
+  <text x="620" y="260" class="t s">fused_soft_labels.csv</text>
+  <text x="620" y="280" class="t s">fusion_report.json (no abs. paths)</text>
+
+  <text x="300" y="400" class="t cap">This path supports research training  it did not produce the selected 0.958 scores</text>
+</svg>

@@ -8,6 +8,7 @@ This **public GitHub repository** is a clean technical extract. It is designed f
 - Synthetic unit tests (no real study identifiers)
 - Aggregate public/private scores from the Kaggle submissions API
 - Links to public upstream notebooks used for scored adaptations
+- Hand-authored SVG schematics (abstract pipelines only; no medical imagery)
 
 ## Excluded on purpose
 

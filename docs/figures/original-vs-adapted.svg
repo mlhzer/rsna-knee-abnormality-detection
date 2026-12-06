@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="360" viewBox="0 0 920 360" role="img" aria-labelledby="title desc">
+  <title id="title">Original versus adapted contributions</title>
+  <desc id="desc">Two tracks: adapted public Kaggle notebooks produced the selected scores; original fusion and warm-start tooling in this repository did not.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+    <style>
+      .t { font-family: ui-sans-serif, system-ui, Segoe UI, sans-serif; fill:#0f172a; }
+      .h { font-size:16px; font-weight:700; }
+      .s { font-size:12px; fill:#475569; }
+      .note { font-size:11px; fill:#64748b; }
+      .card-a { fill:#eff6ff; stroke:#1d4ed8; stroke-width:2; rx:12; }
+      .card-o { fill:#f8fafc; stroke:#334155; stroke-width:2; rx:12; }
+      .pill { fill:#1d4ed8; }
+      .pill2 { fill:#334155; }
+      .pw { fill:#ffffff; font-size:12px; font-weight:700; font-family: ui-sans-serif, system-ui, sans-serif; }
+    </style>
+  </defs>
+  <rect width="920" height="360" fill="#ffffff"/>
+  <text x="28" y="36" class="t h">What produced the selected scores  and what did not</text>
+  <text x="28" y="56" class="t note">Abstract contribution map for reviewers · no medical imagery</text>
+
+  <!-- Adapted card -->
+  <rect class="card-a" x="40" y="80" width="400" height="230"/>
+  <rect class="pill" x="60" y="100" width="168" height="26" rx="13"/>
+  <text x="78" y="118" class="pw">ADAPTED · SELECTED</text>
+  <text x="60" y="150" class="t h">Public Kaggle notebooks</text>
+  <text x="60" y="176" class="t s">Multi-reader stacks run offline on Kaggle GPU</text>
+  <text x="60" y="198" class="t s">Linked in NOTICE  not copied into this repo</text>
+  <text x="60" y="230" class="t h">Public 0.958</text>
+  <text x="60" y="254" class="t h">Private 0.942 / 0.943</text>
+  <text x="60" y="286" class="t s">Refs 57394636 · 57313017</text>
+
+  <!-- Original card -->
+  <rect class="card-o" x="480" y="80" width="400" height="230"/>
+  <rect class="pill2" x="500" y="100" width="188" height="26" rx="13"/>
+  <text x="516" y="118" class="pw">ORIGINAL · THIS REPO</text>
+  <text x="500" y="150" class="t h">Fusion + warm-start MIL</text>
+  <text x="500" y="176" class="t s">Reliability-weighted soft labels + gold override</text>
+  <text x="500" y="198" class="t s">Slice-attention JPEG warm-start trainer</text>
+  <text x="500" y="230" class="t h">Did not beat 0.958</text>
+  <text x="500" y="254" class="t s">Useful engineering + documented negative result</text>
+  <text x="500" y="286" class="t s">src/rsna_knee · synthetic tests</text>
+
+  <text x="28" y="340" class="t note">Do not cite the selected leaderboard numbers as proof that warm-start won.</text>
+</svg>
