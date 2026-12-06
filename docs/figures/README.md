@@ -1,16 +1,16 @@
 # Figures
 
-Schematics for reviewers. They contain **no** medical images, study identifiers, competition CSVs, or model weights.
+Reviewer-facing schematics. They contain **no** medical images, study identifiers, competition CSVs, or model weights.
 
 | File | Purpose |
 | --- | --- |
-| [original-vs-adapted.png](original-vs-adapted.png) | Contribution split vs selected scores |
-| [label-fusion.png](label-fusion.png) | Original soft-label fusion pipeline |
-| [warmstart-mil.png](warmstart-mil.png) | Original warm-start MIL sketch |
+| [original-vs-adapted.png](original-vs-adapted.png) | Separates adapted scoring entries from original engineering work |
+| [label-fusion.png](label-fusion.png) | High-resolution methodology diagram, generated from the editable [label-fusion.svg](label-fusion.svg) |
+| [warmstart-mil.png](warmstart-mil.png) | Slice-attention MIL research schematic |
 
-PNG is used in the README because GitHub Markdown often fails to display relative `.svg` embeds.  
-Optional SVG sources remain alongside for editing. Regenerate PNGs with:
+The label-fusion SVG is the source of truth. To regenerate the PNGs, install the optional figures dependency and run:
 
-```bash
-python docs/figures/_render_pngs.py
-```
+    pip install -e ".[figures]"
+    python docs/figures/_render_pngs.py
+
+The label-fusion PNG is exported at 2,400 px wide for README display.
