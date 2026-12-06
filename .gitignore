@@ -10,17 +10,28 @@ build/
 .ruff_cache/
 .venv/
 venv/
+.cache/
+
+# Secrets and local credentials
 .env
 .env.*
+!.env.example
+.kaggle/
+kaggle.json
+.secrets/
+secrets.json
+credentials.json
+.netrc
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Local experiment artifacts (never commit competition data)
 data/
 labels/
 *.csv
 !evidence/**/*.json
-*.pt
-*.pth
-*.ckpt
 *.dcm
 *.dicom
 *.jpeg
@@ -29,12 +40,23 @@ labels/
 !docs/figures/*.png
 *.nii
 *.nii.gz
+*.parquet
+*.feather
+*.npy
+*.npz
 
-# Caches / local env
-.pytest_cache/
-*.egg-info/
+# Model weights and binary archives
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.gguf
+*.zip
+*.7z
+*.tar
+*.tar.gz
 
-# OS / local editor junk
+# OS / editor junk
 .DS_Store
 Thumbs.db
 .idea/
