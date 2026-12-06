@@ -98,3 +98,26 @@ def test_cli_writes_outputs_without_absolute_paths(tmp_path: Path):
     # reload helper
     loaded = load_source(out_dir / "fused_soft_labels.csv")
     assert list(loaded.columns) == [UID] + LABELS
+
+
+def test_fused_quality_is_measured_before_gold_override():
+    """The report must not score hard-overridden gold labels against themselves."""
+    uids = _synth_ids(4)
+    train = _label_frame(uids, float("nan"))
+    gold_values = [0.0, 0.0, 1.0, 1.0]
+    for uid, value in zip(uids, gold_values):
+        train.loc[train[UID] == uid, LABELS] = value
+
+    # This source ranks every negative above every positive: AUC = 0.0.
+    source = _label_frame(uids, 0.0)
+    source_values = [0.9, 0.8, 0.7, 0.1]
+    for uid, value in zip(uids, source_values):
+        source.loc[source[UID] == uid, LABELS] = value
+
+    fused, report = fuse_sources(train, {"inverted": source})
+
+    assert report["fused_quality_vs_gold"]["macro"] == 0.0
+    assert report["fused_quality_stage"] == "pre_gold_override_in_sample"
+    assert (fused["is_gold"] == 1).all()
+    for column in LABELS:
+        assert fused[column].tolist() == gold_values
