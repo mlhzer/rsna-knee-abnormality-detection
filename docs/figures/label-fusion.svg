@@ -1,51 +1,139 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="470" viewBox="0 0 1100 470" role="img" aria-labelledby="title desc">
-  <title id="title">Source-level reliability-weighted soft-label fusion</title>
-  <desc id="desc">Each public LLM source receives one scalar weight from aggregate macro-AUC against gold-labelled rows. Missing or zero macro-AUC falls back to 0.5, with a lower bound of 1e-3. The same source weights are reused for every finding. Gold rows hard-override fused values.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="960" viewBox="0 0 1600 960" role="img" aria-labelledby="title desc">
+  <title id="title">Reliability-weighted soft-label fusion</title>
+  <desc id="desc">Three model-generated soft-label sources are evaluated against gold-labelled training rows to derive one reliability weight per source. The weights are reused across findings to calculate weighted means from finite predictions. Gold-labelled rows then replace the corresponding fused labels, with disagreement set to zero and the gold flag set to one.</desc>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/></marker>
-    <marker id="gold-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#047857"/></marker>
     <style>
-      .t { font-family: ui-sans-serif, system-ui, Segoe UI, sans-serif; fill: #0f172a; }
-      .h { font-size: 17px; font-weight: 700; }
-      .s { font-size: 13px; fill: #475569; }
-      .note { font-size: 12px; fill: #64748b; }
-      .box { fill: #f8fafc; stroke: #334155; stroke-width: 2; rx: 10; }
-      .box-gold { fill: #ecfdf5; stroke: #047857; stroke-width: 2; rx: 10; }
-      .box-mid { fill: #fff7ed; stroke: #c2410c; stroke-width: 2; rx: 10; }
-      .box-out { fill: #eff6ff; stroke: #1d4ed8; stroke-width: 2; rx: 10; }
+      .page { fill: #fbfcfd; }
+      .ink { fill: #253443; }
+      .muted { fill: #657585; }
+      .quiet { fill: #8593a0; }
+      .blue { fill: #567b99; }
+      .teal { fill: #57867f; }
+      .line { stroke: #d7e0e6; stroke-width: 2; fill: none; }
+      .arrow { stroke: #8297a8; stroke-width: 2.6; fill: none; }
+      .gold-arrow { stroke: #6d968c; stroke-width: 2.4; stroke-dasharray: 8 7; fill: none; }
+      .card { fill: #ffffff; stroke: #d8e1e7; stroke-width: 1.8; }
+      .source-head { fill: #f0f4f7; }
+      .cal-head { fill: #edf3f7; }
+      .fusion-head { fill: #eef4f3; }
+      .output-head { fill: #f0f3f6; }
+      .gold-card { fill: #f2f7f5; stroke: #bed3cc; stroke-width: 1.8; }
+      .header { font: 600 34px Inter, "Segoe UI", Arial, sans-serif; letter-spacing: -0.4px; }
+      .subtitle { font: 400 17px Inter, "Segoe UI", Arial, sans-serif; }
+      .stage { font: 700 16px Inter, "Segoe UI", Arial, sans-serif; letter-spacing: 1.2px; }
+      .card-title { font: 600 21px Inter, "Segoe UI", Arial, sans-serif; }
+      .body { font: 400 16px Inter, "Segoe UI", Arial, sans-serif; }
+      .body-strong { font: 600 16px Inter, "Segoe UI", Arial, sans-serif; }
+      .small { font: 400 14px Inter, "Segoe UI", Arial, sans-serif; }
+      .small-strong { font: 600 14px Inter, "Segoe UI", Arial, sans-serif; }
+      .formula { font: 500 18px "Segoe UI", Arial, sans-serif; }
+      .formula-small { font: 500 16px "Segoe UI", Arial, sans-serif; }
+      .pill { fill: #f3f6f8; stroke: #dce4e9; stroke-width: 1.2; }
+      .footer { font: 400 14px Inter, "Segoe UI", Arial, sans-serif; }
+      .arrow-label { font: 600 13px Inter, "Segoe UI", Arial, sans-serif; fill: #718494; }
     </style>
+    <marker id="arrowhead" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 Z" fill="#8297a8"/>
+    </marker>
+    <marker id="goldhead" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 Z" fill="#6d968c"/>
+    </marker>
   </defs>
-  <rect width="1100" height="470" fill="#ffffff"/>
-  <text x="28" y="36" class="t h">Original tooling - soft-label fusion (schematic)</text>
-  <text x="28" y="58" class="t note">No MRI / no study identifiers / no competition CSVs in this figure</text>
-  <rect class="box" x="40" y="100" width="180" height="64"/>
-  <text x="58" y="128" class="t h">LLM table A</text><text x="58" y="149" class="t s">soft labels</text>
-  <rect class="box" x="40" y="190" width="180" height="64"/>
-  <text x="58" y="218" class="t h">LLM table B</text><text x="58" y="239" class="t s">soft labels</text>
-  <rect class="box" x="40" y="280" width="180" height="64"/>
-  <text x="58" y="308" class="t h">LLM table C</text><text x="58" y="329" class="t s">soft labels</text>
-  <rect class="box-gold" x="40" y="380" width="180" height="54"/>
-  <text x="58" y="412" class="t h">Gold-labelled rows</text>
-  <line x1="220" y1="132" x2="280" y2="205" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="220" y1="222" x2="280" y2="245" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="220" y1="312" x2="280" y2="285" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-  <rect class="box-mid" x="290" y="130" width="390" height="240"/>
-  <text x="312" y="164" class="t h">Source-level reliability weight</text>
-  <text x="312" y="198" class="t s">w_s = max(macro_AUC_s or 0.5, 1e-3)</text>
-  <text x="312" y="230" class="t s">One scalar weight per source</text>
-  <text x="312" y="255" class="t s">Aggregate macro-AUC across findings vs gold rows</text>
-  <text x="312" y="280" class="t s">Fallback 0.5 when macro-AUC is missing or zero</text>
-  <text x="312" y="305" class="t s">Lower bound: 1e-3</text>
-  <text x="312" y="330" class="t s">Same source weight reused for every finding</text>
-  <text x="312" y="355" class="t s">Weighted mean over available source values</text>
-  <line x1="680" y1="250" x2="730" y2="250" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="220" y1="407" x2="290" y2="350" stroke="#047857" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#gold-arrow)"/>
-  <rect class="box-out" x="735" y="160" width="330" height="210"/>
-  <text x="755" y="194" class="t h">Gold override + outputs</text>
-  <text x="755" y="230" class="t s">Gold rows replace fused values</text>
-  <text x="755" y="255" class="t s">is_gold = 1 | disagreement = 0</text>
-  <text x="755" y="290" class="t s">fused_soft_labels.csv</text>
-  <text x="755" y="315" class="t s">fusion_report.json</text>
-  <text x="755" y="340" class="t s">No absolute machine paths</text>
-  <text x="28" y="460" class="t note">Gold rows set source weights and hard-override outputs; this path did not produce the selected 0.958 scores</text>
+  <rect class="page" width="1600" height="960"/>
+  <text x="76" y="86" class="header ink">Reliability-weighted soft-label fusion</text>
+  <text x="78" y="122" class="subtitle muted">Original methodology · RSNA Knee Abnormality Detection · schematic of the implemented pipeline</text>
+  <line x1="76" y1="153" x2="1524" y2="153" class="line"/>
+  <text x="76" y="207" class="stage blue">01  PREDICTION SOURCES</text>
+  <text x="430" y="207" class="stage blue">02  RELIABILITY ESTIMATION</text>
+  <text x="810" y="207" class="stage teal">03  WEIGHTED FUSION</text>
+  <text x="1200" y="207" class="stage blue">04  GOLD OVERRIDE &amp; OUTPUT</text>
+
+  <rect x="76" y="234" width="300" height="390" rx="12" class="card"/>
+  <rect x="76" y="234" width="300" height="68" rx="12" class="source-head"/>
+  <path d="M76 290 H376" class="line"/>
+  <text x="101" y="276" class="card-title ink">Soft-label tables</text>
+  <text x="101" y="333" class="small muted">One prediction per study and finding</text>
+  <rect x="101" y="357" width="250" height="58" rx="8" fill="#f8fafb" stroke="#e1e7eb"/>
+  <rect x="101" y="357" width="6" height="58" rx="3" fill="#6e8ca4"/>
+  <text x="124" y="382" class="body-strong ink">Source A</text>
+  <text x="124" y="402" class="small muted">LLM-derived soft labels</text>
+  <rect x="101" y="432" width="250" height="58" rx="8" fill="#f8fafb" stroke="#e1e7eb"/>
+  <rect x="101" y="432" width="6" height="58" rx="3" fill="#6e8ca4"/>
+  <text x="124" y="457" class="body-strong ink">Source B</text>
+  <text x="124" y="477" class="small muted">LLM-derived soft labels</text>
+  <rect x="101" y="507" width="250" height="58" rx="8" fill="#f8fafb" stroke="#e1e7eb"/>
+  <rect x="101" y="507" width="6" height="58" rx="3" fill="#6e8ca4"/>
+  <text x="124" y="532" class="body-strong ink">Source C</text>
+  <text x="124" y="552" class="small muted">LLM-derived soft labels</text>
+  <text x="101" y="594" class="small muted">Each source supplies up to 12 finding scores.</text>
+
+  <rect x="430" y="234" width="330" height="390" rx="12" class="card"/>
+  <rect x="430" y="234" width="330" height="68" rx="12" class="cal-head"/>
+  <path d="M430 290 H760" class="line"/>
+  <text x="455" y="276" class="card-title ink">Source reliability</text>
+  <text x="455" y="333" class="body ink">Compare each source with gold labels</text>
+  <text x="455" y="362" class="small muted">On overlapping gold-labelled training studies:</text>
+  <rect x="455" y="385" width="280" height="74" rx="8" class="pill"/>
+  <text x="475" y="414" class="formula ink">AUC_s,j</text>
+  <text x="475" y="439" class="small muted">ROC-AUC for source s, by finding j</text>
+  <text x="455" y="493" class="small-strong ink">Aggregate across findings</text>
+  <text x="455" y="526" class="formula ink">m_s = macro-AUC_s</text>
+  <line x1="455" y1="545" x2="735" y2="545" class="line"/>
+  <text x="455" y="576" class="formula-small ink">w_s = max(m_s or 0.5, 0.001)</text>
+  <text x="455" y="601" class="small muted">One scalar weight per source; reused for all findings.</text>
+
+  <rect x="810" y="234" width="330" height="390" rx="12" class="card"/>
+  <rect x="810" y="234" width="330" height="68" rx="12" class="fusion-head"/>
+  <path d="M810 290 H1140" class="line"/>
+  <text x="835" y="276" class="card-title ink">Per-finding aggregation</text>
+  <text x="835" y="333" class="body ink">For study i and finding j:</text>
+  <rect x="835" y="356" width="280" height="122" rx="8" fill="#f7faf9" stroke="#dbe7e3"/>
+  <text x="855" y="394" class="formula ink">ŷ_ij =</text>
+  <text x="930" y="385" class="formula-small ink">Σ_s (w_s · p_sij)</text>
+  <line x1="928" y1="398" x2="1095" y2="398" stroke="#253443" stroke-width="1.4"/>
+  <text x="972" y="426" class="formula-small ink">Σ_s w_s</text>
+  <text x="855" y="458" class="small muted">s includes only finite p_sij values</text>
+  <text x="835" y="517" class="small-strong ink">Missing-value handling</text>
+  <text x="835" y="545" class="small muted">Only finite source scores contribute.</text>
+  <text x="835" y="570" class="small muted">If none are available, output 0.5.</text>
+  <line x1="835" y1="589" x2="1115" y2="589" class="line"/>
+
+  <rect x="1200" y="234" width="324" height="390" rx="12" class="card"/>
+  <rect x="1200" y="234" width="324" height="68" rx="12" class="output-head"/>
+  <path d="M1200 290 H1524" class="line"/>
+  <text x="1225" y="276" class="card-title ink">Fused label table</text>
+  <text x="1225" y="333" class="body-strong ink">For gold-labelled study IDs:</text>
+  <text x="1225" y="362" class="small muted">Replace fused scores with observed gold labels.</text>
+  <rect x="1225" y="386" width="274" height="94" rx="8" class="gold-card"/>
+  <text x="1246" y="416" class="small-strong teal">HARD OVERRIDE</text>
+  <text x="1246" y="445" class="formula-small ink">ŷ_ij ← y_ij (gold)</text>
+  <text x="1246" y="468" class="small muted">label_disagreement = 0 · is_gold = 1</text>
+  <text x="1225" y="520" class="small-strong ink">Output artifacts</text>
+  <text x="1225" y="549" class="body ink">fused_soft_labels.csv</text>
+  <text x="1225" y="576" class="body ink">fusion_report.json</text>
+  <text x="1225" y="602" class="small muted">Aggregate quality, weights &amp; counts.</text>
+
+  <path d="M376 425 H430" class="arrow" marker-end="url(#arrowhead)"/>
+  <path d="M760 425 H810" class="arrow" marker-end="url(#arrowhead)"/>
+  <text x="766" y="404" class="arrow-label">weights</text>
+  <path d="M1140 425 H1200" class="arrow" marker-end="url(#arrowhead)"/>
+  <path d="M376 590 V655 H975 V624" class="arrow" marker-end="url(#arrowhead)"/>
+  <text x="803" y="646" class="arrow-label">source scores p_sij</text>
+
+  <rect x="430" y="690" width="330" height="112" rx="12" class="gold-card"/>
+  <text x="455" y="726" class="card-title ink">Gold-labelled training rows</text>
+  <text x="455" y="755" class="small muted">Used for source calibration and final override.</text>
+  <text x="455" y="780" class="small muted">The same observed labels anchor both steps.</text>
+  <path d="M595 690 V660 V624" class="gold-arrow" marker-end="url(#goldhead)"/>
+  <path d="M760 747 H1362 V624" class="gold-arrow" marker-end="url(#goldhead)"/>
+
+  <rect x="810" y="690" width="330" height="112" rx="12" class="pill"/>
+  <text x="835" y="726" class="body-strong ink">Disagreement diagnostic</text>
+  <text x="835" y="755" class="formula-small ink">mean_j [ SD_s(p_sij) ]</text>
+  <text x="835" y="780" class="small muted">Mean per-finding standard deviation across sources.</text>
+
+  <text x="76" y="854" class="small muted">Method notes</text>
+  <line x1="76" y1="870" x2="1524" y2="870" class="line"/>
+  <text x="76" y="902" class="footer muted">Weights are source-level (not per-finding). Disagreement is computed before gold override; gold rows are then set to zero.</text>
+  <text x="76" y="928" class="footer quiet">No competition records, study identifiers, MRI images or model weights are included in this schematic.</text>
 </svg>

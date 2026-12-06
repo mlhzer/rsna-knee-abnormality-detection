@@ -24,6 +24,9 @@ train = [
 dev = [
   "pytest>=7.4",
 ]
+figures = [
+  "CairoSVG>=2.7",
+]
 
 [project.scripts]
 rsna-fuse-labels = "rsna_knee.fuse_llm_labels:main"

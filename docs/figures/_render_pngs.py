@@ -1,8 +1,14 @@
-"""Render schematic PNGs for GitHub README (no medical imagery)."""
+"""Render reviewer schematics for GitHub README display.
+
+The label-fusion PNG is rasterized from its editable SVG source. Install the
+optional figures dependencies with: pip install -e ".[figures]".
+The two other diagrams are rendered by Matplotlib.
+"""
 from __future__ import annotations
 
 from pathlib import Path
 
+import cairosvg
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
 
@@ -64,44 +70,12 @@ def render_original_vs_adapted():
 
 
 def render_label_fusion():
-    fig, ax = plt.subplots(figsize=(12.5, 5.3))
-    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
-    ax.text(0.02, 0.96, "Original tooling - soft-label fusion (schematic)",
-            fontsize=13, fontweight="bold", color="#0f172a")
-    ax.text(0.02, 0.90,
-            "No MRI / no study identifiers / no competition CSVs in this figure",
-            fontsize=9, color="#64748b")
-    for y, name in zip([0.72, 0.52, 0.32], ["LLM table A", "LLM table B", "LLM table C"]):
-        card(ax, (0.04, y), (0.20, 0.14), name, ["soft labels"], body_size=8.5)
-    card(ax, (0.04, 0.10), (0.20, 0.12), "Gold-labelled rows", [],
-         fc="#ecfdf5", ec="#047857")
-    card(ax, (0.33, 0.37), (0.37, 0.34), "Source-level reliability weights", [
-        "w_s = max(macro_AUC_s or 0.5, 1e-3)",
-        "Aggregate macro-AUC vs gold-labelled rows",
-        "0.5 fallback when missing or zero; floor 1e-3",
-        "Same source weight reused for every finding",
-        "Weighted mean over available source values",
-    ], fc="#fff7ed", ec="#c2410c", body_size=8.0)
-    card(ax, (0.75, 0.34), (0.23, 0.42), "Gold override + outputs", [
-        "Gold rows replace fused values",
-        "is_gold = 1; disagreement = 0",
-        "fused_soft_labels.csv",
-        "fusion_report.json",
-        "(no absolute paths)",
-    ], fc="#eff6ff", ec="#1d4ed8", body_size=8.2)
-    for y in [0.79, 0.59, 0.39]:
-        ax.annotate("", xy=(0.33, 0.55), xytext=(0.24, y),
-                    arrowprops=dict(arrowstyle="->", color="#334155", lw=1.5))
-    ax.annotate("", xy=(0.75, 0.55), xytext=(0.70, 0.55),
-                arrowprops=dict(arrowstyle="->", color="#334155", lw=1.5))
-    # Gold-labelled rows are used to measure source reliability.
-    ax.annotate("", xy=(0.31, 0.34), xytext=(0.24, 0.16),
-                arrowprops=dict(arrowstyle="->", color="#047857", lw=1.4,
-                                linestyle="--"))
-    ax.text(0.02, 0.03,
-            "Gold rows set source weights and hard-override outputs; this path did not produce 0.958",
-            fontsize=9, color="#334155")
-    save(fig, "label-fusion.png")
+    source = OUT / "label-fusion.svg"
+    target = OUT / "label-fusion.png"
+    if not source.exists():
+        raise FileNotFoundError(f"Missing editable SVG source: {source}")
+    cairosvg.svg2png(url=str(source), write_to=str(target), output_width=2400)
+    print(f"wrote {target.name}: {target.stat().st_size} bytes")
 
 
 def render_warmstart_mil():
