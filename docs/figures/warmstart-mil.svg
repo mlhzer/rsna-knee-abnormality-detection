@@ -15,7 +15,7 @@
     </style>
   </defs>
   <rect width="920" height="300" fill="#ffffff"/>
-  <text x="28" y="34" class="t h">Original tooling  warm-start MIL (schematic)</text>
+  <text x="28" y="34" class="t h">Original tooling - warm-start MIL (schematic)</text>
   <text x="28" y="54" class="t note">Abstract blocks only | competition JPEGs / weights are not included in this repository</text>
 
   <rect class="b" x="40" y="100" width="140" height="70"/>
