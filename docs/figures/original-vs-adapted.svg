@@ -18,7 +18,7 @@
     </style>
   </defs>
   <rect width="920" height="360" fill="#ffffff"/>
-  <text x="28" y="36" class="t h">What produced the selected scores  and what did not</text>
+  <text x="28" y="36" class="t h">What produced the selected scores - and what did not</text>
   <text x="28" y="56" class="t note">Abstract contribution map for reviewers | no medical imagery</text>
 
   <!-- Adapted card -->
@@ -27,7 +27,7 @@
   <text x="78" y="118" class="pw">ADAPTED | SELECTED</text>
   <text x="60" y="150" class="t h">Public Kaggle notebooks</text>
   <text x="60" y="176" class="t s">Multi-reader stacks run offline on Kaggle GPU</text>
-  <text x="60" y="198" class="t s">Linked in NOTICE  not copied into this repo</text>
+  <text x="60" y="198" class="t s">Linked in NOTICE - not copied into this repo</text>
   <text x="60" y="230" class="t h">Public 0.958</text>
   <text x="60" y="254" class="t h">Private 0.942 / 0.943</text>
   <text x="60" y="286" class="t s">Refs 57394636 | 57313017</text>

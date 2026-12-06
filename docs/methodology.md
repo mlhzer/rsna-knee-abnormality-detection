@@ -12,8 +12,8 @@ flowchart TB
   A[Public LLM soft-label table A] --> Q[Score each source vs gold rows<br/>macro ROC-AUC]
   B[Public LLM soft-label table B] --> Q
   C[Public LLM soft-label table C] --> Q
-  Q --> W[Reliability weights<br/>w = max AUC, epsilon]
-  W --> M[Per-finding weighted mean<br/>only finite cells]
+  Q --> W[One source-level weight per source<br/>w_s = max(macro_AUC_s or 0.5, 1e-3)]
+  W --> M[Reuse the same source weights for each finding<br/>weighted mean of finite source values]
   G[Gold-labelled train rows] --> H[Hard override fused values<br/>is_gold = 1, disagreement = 0]
   M --> H
   H --> F[fused_soft_labels.csv]
@@ -23,8 +23,9 @@ flowchart TB
 Rules:
 
 - Inputs are paths **you** supply (not shipped here)
-- Weights are `max(macro_auc_vs_gold, ε)` per source
-- Per-cell average uses only sources with a finite value
+- Each source gets one scalar weight from its aggregate macro-AUC across findings against gold-labelled rows.
+- The weight is `max(macro_auc_vs_gold or 0.5, 1e-3)`: a missing or zero macro-AUC falls back to `0.5`, and the final weight has a `1e-3` floor.
+- The same source-level weight is reused for each finding; each cell's weighted average uses only sources with a finite value.
 - `label_disagreement` = mean per-finding std across sources
 - Gold rows set `is_gold=1` and disagreement to `0`
 

@@ -4,9 +4,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
 
-Clean public GitHub repository for competition work on
-[RSNA Knee Abnormality Detection](https://www.kaggle.com/competitions/rsna-knee-abnormality-detection)
-(Kaggle, 2026).
+Participant research and engineering repository documenting my work in the official 2026 [RSNA Knee Abnormality Detection Kaggle competition](https://www.kaggle.com/competitions/rsna-knee-abnormality-detection).
+
+Participant: Mohamed El Houazer.
 
 | | |
 | --- | --- |
@@ -14,7 +14,9 @@ Clean public GitHub repository for competition work on
 | **Competition window** | 30 July 2026 → 22 October 2026 |
 | **This public history** | Cleaned December 2026 |
 
-Not an official RSNA or Kaggle repository.
+This is an independently maintained participant repository, not an official RSNA or Kaggle publication.
+
+[Official competition](https://www.kaggle.com/competitions/rsna-knee-abnormality-detection).
 
 ---
 
@@ -77,6 +79,8 @@ flowchart TB
 ---
 
 ## Label-fusion methodology (original)
+
+Each source receives one scalar weight from its aggregate macro-AUC against gold-labelled rows. A missing or zero macro-AUC uses a 0.5 fallback, the weight is floored at 1e-3, and that same source-level weight is reused for every finding. Gold-labelled rows hard-override the fused values.
 
 ![Label-fusion pipeline schematic](docs/figures/label-fusion.png)
 
