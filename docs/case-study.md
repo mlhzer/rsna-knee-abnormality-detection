@@ -22,7 +22,7 @@ Scored work happened in October 2026. Sensitive competition assets stay out of t
 
 Do not treat the selected leaderboard numbers as proof that the warm-start trainer won. They measure the adapted stacks.
 
-![Original versus adapted contributions](figures/original-vs-adapted.svg)
+![Original versus adapted contributions](figures/original-vs-adapted.png)
 
 ## Problem
 
