@@ -1,30 +1,58 @@
 # Methodology (original tooling)
 
+This page describes **only** the original modules in this repository.  
+It is **not** the pipeline that produced the selected 0.958 public / 0.942–0.943 private scores. Those came from adapted public Kaggle notebooks (see root README and `NOTICE`).
+
 ## Soft-label fusion
 
-```text
-public LLM label table A ──┐
-public LLM label table B ──┼──► weight by gold-row macro AUC ──► fused soft labels
-public LLM label table C ──┘                │
-                                            ▼
-                              gold rows hard-override fused values
+```mermaid
+flowchart TB
+  A[Public LLM soft-label table A] --> Q[Score each source vs gold rows<br/>macro ROC-AUC]
+  B[Public LLM soft-label table B] --> Q
+  C[Public LLM soft-label table C] --> Q
+  Q --> W[Reliability weights<br/>w = max AUC, epsilon]
+  W --> M[Per-finding weighted mean<br/>only finite cells]
+  G[Gold-labelled train rows] --> H[Hard override fused values<br/>is_gold = 1, disagreement = 0]
+  M --> H
+  H --> F[fused_soft_labels.csv]
+  H --> R[fusion_report.json<br/>weights + AUCs, no absolute paths]
 ```
 
-- Inputs are paths you supply (not shipped in this repository)
+Rules:
+
+- Inputs are paths **you** supply (not shipped here)
 - Weights are `max(macro_auc_vs_gold, ε)` per source
-- Per-cell average uses only sources that have a finite value
-- `label_disagreement` is the mean per-finding std across sources
-- Gold rows set `is_gold=1` and disagreement to 0
+- Per-cell average uses only sources with a finite value
+- `label_disagreement` = mean per-finding std across sources
+- Gold rows set `is_gold=1` and disagreement to `0`
+
+Synthetic walkthrough: [`examples/synthetic_fusion.md`](examples/synthetic_fusion.md)
 
 ## Warm-start trainer
 
-```text
-JPEG series ──► sample slices ──► backbone features ──► attention pool ──► 12 logits
-soft labels ──► BCEWithLogits (mild upweight on harder findings)
-gold rows held out of train by default; gold AUC is a post-hoc guard
+```mermaid
+flowchart LR
+  J[JPEG series you provide] --> S[Sample slices]
+  S --> BB[Vision backbone]
+  BB --> ATT[Slice attention pool]
+  ATT --> H2[12-logit head]
+  L[Fused soft labels] --> LOSS[BCEWithLogits]
+  H2 --> LOSS
+  G2[Gold rows] -.->|held out of train by default| GUARD[Post-hoc gold AUC guard]
 ```
 
-Configurable via CLI / environment variables. Training extras (`torch`, `timm`, Pillow) are optional.
+Configurable via CLI / environment variables. Training extras (`torch`, `timm`, Pillow) are optional (`pip install -e ".[train]"`).
+
+## What warm-start experiments taught
+
+| Observation | Implication |
+| --- | --- |
+| Soft report labels are noisy on hard findings (e.g. Synovitis, Fracture) | Fusion + gold override helps training targets, but cannot invent clean supervision |
+| Holding gold out of train avoided inflated “gold AUC” leakage | Guard metrics became trustworthy; earlier leaks looked better than they were |
+| Low-weight rank blends of the warm-started reader into a 0.958 public stack tied or **fell** on the public LB | The public multi-reader ceiling was not moved by another correlated CoAtNet/ConvNeXt vote |
+| Replacing the public CoAtNet arm with the warm-started checkpoint scored **worse** (public and private) | Under final-week data/time limits, the published upstream readers remained stronger than the warm-start |
+
+So the warm-start path is shown here as **engineering + negative result**, not as the source of the selected scores.
 
 ## Selected scoring path (external)
 
