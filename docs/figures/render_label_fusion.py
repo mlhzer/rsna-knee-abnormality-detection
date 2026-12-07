@@ -211,7 +211,9 @@ fig.text(.055, .027,
 # every panel border and all three connector annotations, but excludes the
 # original title, subtitle, evaluation caveat, and source footer.
 panel_path = OUT / "label-fusion-panels.png"
-panel_bbox = Bbox.from_extents(.045, .13, .955, .865)
+panel_bbox = Bbox.from_extents(
+    .045 * 16, .13 * 10.6, .955 * 16, .865 * 10.6
+)
 fig.savefig(panel_path, dpi=300, bbox_inches=panel_bbox,
             pad_inches=.025, facecolor="white")
 plt.close(fig)
