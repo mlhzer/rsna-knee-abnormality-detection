@@ -1,9 +1,12 @@
 from pathlib import Path
+import base64
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle, FancyArrowPatch
 from matplotlib import rcParams
+from matplotlib.transforms import Bbox
+from PIL import Image, ImageDraw, ImageFont
 
 OUT = Path(__file__).resolve().parent
 NAVY, TEAL, MUTED = "#253746", "#537F7B", "#607381"
@@ -18,7 +21,7 @@ rcParams.update({
     "svg.fonttype": "path",
 })
 
-fig = plt.figure(figsize=(16, 10.2), facecolor="white")
+fig = plt.figure(figsize=(16, 10.6), facecolor="white")
 fig.text(.055, .955, "Reliability-weighted fusion of report-derived labels",
          fontsize=22, weight="semibold", color=NAVY, ha="left")
 fig.text(.055, .922,
@@ -204,6 +207,93 @@ fig.text(.055, .027,
          "Source: src/rsna_knee/fuse_llm_labels.py | No competition records, study identifiers, scans or model weights are included.",
          fontsize=7.6, color=MUTED, ha="left")
 
-fig.savefig(OUT / "label-fusion.png", dpi=300, bbox_inches="tight", pad_inches=0.12, facecolor="white")
-fig.savefig(OUT / "label-fusion.svg", bbox_inches="tight", pad_inches=0.12, facecolor="white")
-print("Rendered label-fusion PNG and SVG in", OUT)
+# Export the A-D panels as a standalone crop. This bounding box includes
+# every panel border and all three connector annotations, but excludes the
+# original title, subtitle, evaluation caveat, and source footer.
+panel_path = OUT / "label-fusion-panels.png"
+panel_bbox = Bbox.from_extents(.045, .13, .955, .865)
+fig.savefig(panel_path, dpi=300, bbox_inches=panel_bbox,
+            pad_inches=.025, facecolor="white")
+plt.close(fig)
+
+# Compose a separate page: the cropped A-D artwork stays unchanged in the
+# centre; title/subtitle and evaluation/source notes are typeset independently.
+with Image.open(panel_path) as opened:
+    panels = opened.convert("RGB")
+
+canvas_width = 2048
+panel_margin = 12
+panel_top = 148
+if panels.width + 2 * panel_margin > canvas_width:
+    scale = (canvas_width - 2 * panel_margin) / panels.width
+    panels = panels.resize(
+        (canvas_width - 2 * panel_margin, round(panels.height * scale)),
+        Image.Resampling.LANCZOS,
+    )
+
+footer_rule_y = panel_top + panels.height + 22
+footer_top = footer_rule_y + 22
+source_y = footer_top + 106
+canvas_height = source_y + 42
+canvas = Image.new("RGB", (canvas_width, canvas_height), "white")
+draw = ImageDraw.Draw(canvas)
+
+font_dir = Path("/usr/share/fonts/truetype/dejavu")
+def load_font(filename, size):
+    candidate = font_dir / filename
+    if candidate.exists():
+        return ImageFont.truetype(str(candidate), size=size)
+    return ImageFont.load_default(size=size)
+
+title_font = load_font("DejaVuSans-Bold.ttf", 43)
+subtitle_font = load_font("DejaVuSans.ttf", 24)
+footer_label_font = load_font("DejaVuSans-Bold.ttf", 18)
+footer_text_font = load_font("DejaVuSans.ttf", 17)
+source_font = load_font("DejaVuSans.ttf", 15)
+canvas_rule = "#D8E1E7"
+
+draw.text((14, 18), "Reliability-weighted fusion of report-derived labels",
+          font=title_font, fill="#253746")
+draw.text((14, 75),
+          "RSNA Knee Abnormality Detection | Original label-fusion method | 12 target findings",
+          font=subtitle_font, fill="#607381")
+draw.line((14, 126, canvas_width - 14, 126), fill=canvas_rule, width=2)
+canvas.paste(panels, (panel_margin, panel_top))
+draw.line((14, footer_rule_y, canvas_width - 14, footer_rule_y),
+          fill=canvas_rule, width=2)
+draw.text((14, footer_top), "Evaluation caveat",
+          font=footer_label_font, fill="#A88C56")
+draw.text((226, footer_top),
+          "fused_quality_vs_gold is measured before override, but on the same gold subset used to fit source weights.",
+          font=footer_text_font, fill="#253746")
+draw.text((226, footer_top + 38),
+          "It is an in-sample diagnostic, not independent or held-out validation.",
+          font=footer_text_font, fill="#607381")
+source_text = (
+    "Source: src/rsna_knee/fuse_llm_labels.py | No competition records, "
+    "study identifiers, scans or model weights are included."
+)
+draw.text((14, source_y), source_text, font=source_font, fill="#607381")
+canvas.save(OUT / "label-fusion.png", format="PNG",
+            dpi=(300, 300), optimize=True)
+
+# SVG keeps the surrounding text vector-selectable and embeds the panel crop
+# losslessly at its native aspect ratio.
+encoded = base64.b64encode(panel_path.read_bytes()).decode("ascii")
+svg = f'''<svg xmlns="http://www.w3.org/2000/svg"
+ width="{canvas_width}" height="{canvas_height}"
+ viewBox="0 0 {canvas_width} {canvas_height}">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="14" y="58" font-size="43" font-weight="700" fill="#253746">Reliability-weighted fusion of report-derived labels</text>
+<text x="14" y="99" font-size="24" fill="#607381">RSNA Knee Abnormality Detection | Original label-fusion method | 12 target findings</text>
+<line x1="14" y1="126" x2="{canvas_width - 14}" y2="126" stroke="{canvas_rule}" stroke-width="2"/>
+<image x="{panel_margin}" y="{panel_top}" width="{panels.width}" height="{panels.height}" href="data:image/png;base64,{encoded}"/>
+<line x1="14" y1="{footer_rule_y}" x2="{canvas_width - 14}" y2="{footer_rule_y}" stroke="{canvas_rule}" stroke-width="2"/>
+<text x="14" y="{footer_top + 19}" font-size="18" font-weight="700" fill="#A88C56">Evaluation caveat</text>
+<text x="226" y="{footer_top + 19}" font-size="17" fill="#253746">fused_quality_vs_gold is measured before override, but on the same gold subset used to fit source weights.</text>
+<text x="226" y="{footer_top + 57}" font-size="17" fill="#607381">It is an in-sample diagnostic, not independent or held-out validation.</text>
+<text x="14" y="{source_y + 14}" font-size="15" fill="#607381">{source_text}</text>
+</g></svg>'''
+(OUT / "label-fusion.svg").write_text(svg, encoding="utf-8")
+print("Rendered separate A-D crop and composed label-fusion PNG/SVG in", OUT)
