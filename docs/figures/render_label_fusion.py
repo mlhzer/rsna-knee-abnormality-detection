@@ -18,7 +18,7 @@ rcParams.update({
     "svg.fonttype": "path",
 })
 
-fig = plt.figure(figsize=(16, 11), facecolor="white")
+fig = plt.figure(figsize=(16, 10.2), facecolor="white")
 fig.text(.055, .955, "Reliability-weighted fusion of report-derived labels",
          fontsize=22, weight="semibold", color=NAVY, ha="left")
 fig.text(.055, .922,
@@ -28,10 +28,10 @@ fig.add_artist(plt.Line2D([.055, .945], [.895, .895],
                          transform=fig.transFigure, color=RULE, lw=1.2))
 
 positions = {
-    "A": [.055, .535, .425, .315],
-    "B": [.52, .535, .425, .315],
-    "C": [.055, .17, .425, .315],
-    "D": [.52, .17, .425, .315],
+    "A": [.055, .515, .425, .34],
+    "B": [.52, .515, .425, .34],
+    "C": [.055, .14, .425, .34],
+    "D": [.52, .14, .425, .34],
 }
 axes = {}
 for key, pos in positions.items():
@@ -178,32 +178,32 @@ ax.text(.09, .128, "fusion_report.json", fontsize=9.0,
         family="DejaVu Sans Mono", transform=ax.transAxes, va="center")
 
 # Connectors occupy only the gutters between panels.
-for xy1, xy2 in [((.482, .69), (.512, .69)),
-                 ((.732, .525), (.732, .505)),
-                 ((.482, .325), (.512, .325))]:
+for xy1, xy2 in [((.482, .685), (.512, .685)),
+                 ((.732, .505), (.732, .485)),
+                 ((.482, .31), (.512, .31))]:
     fig.add_artist(FancyArrowPatch(
         xy1, xy2, transform=fig.transFigure, arrowstyle="-|>",
         mutation_scale=12, lw=1.15, color=TEAL))
 
-fig.text(.497, .708, "ID match", fontsize=7.4, color=MUTED, ha="center")
-fig.text(.746, .514, "weights", fontsize=7.4, color=MUTED, ha="left")
-fig.text(.497, .34, "scores", fontsize=7.4, color=MUTED, ha="center")
+fig.text(.497, .704, "ID match", fontsize=7.4, color=MUTED, ha="center")
+fig.text(.746, .493, "weights", fontsize=7.4, color=MUTED, ha="left")
+fig.text(.497, .325, "scores", fontsize=7.4, color=MUTED, ha="center")
 
 # Evaluation note: this is an in-sample diagnostic, not independent validation.
-fig.add_artist(plt.Line2D([.055, .945], [.125, .125],
+fig.add_artist(plt.Line2D([.055, .945], [.105, .105],
                          transform=fig.transFigure, color=RULE, lw=1.0))
-fig.text(.055, .092, "Evaluation caveat", fontsize=9.0,
+fig.text(.055, .078, "Evaluation caveat", fontsize=9.0,
          weight="bold", color=GOLD, ha="left")
-fig.text(.155, .092,
+fig.text(.155, .078,
          "fused_quality_vs_gold is measured before override, but on the same gold subset used to fit source weights.",
          fontsize=8.6, color=NAVY, ha="left")
-fig.text(.155, .065,
+fig.text(.155, .052,
          "It is an in-sample diagnostic, not independent or held-out validation.",
          fontsize=8.6, color=MUTED, ha="left")
 fig.text(.055, .027,
          "Source: src/rsna_knee/fuse_llm_labels.py | No competition records, study identifiers, scans or model weights are included.",
-         fontsize=7.8, color=MUTED, ha="left")
+         fontsize=7.6, color=MUTED, ha="left")
 
-fig.savefig(OUT / "label-fusion.png", dpi=180, bbox_inches="tight", facecolor="white")
-fig.savefig(OUT / "label-fusion.svg", bbox_inches="tight", facecolor="white")
+fig.savefig(OUT / "label-fusion.png", dpi=300, bbox_inches="tight", pad_inches=0.12, facecolor="white")
+fig.savefig(OUT / "label-fusion.svg", bbox_inches="tight", pad_inches=0.12, facecolor="white")
 print("Rendered label-fusion PNG and SVG in", OUT)
