@@ -61,3 +61,8 @@ labels/
 Thumbs.db
 .idea/
 *.swp
+
+# Downloaded datasets, vendor checkouts, and temp bundles (never commit)
+vendor/
+tmp_locked/
+datasets/_pull/
