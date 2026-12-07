@@ -276,7 +276,7 @@ source_text = (
     "study identifiers, scans or model weights are included."
 )
 draw.text((14, source_y), source_text, font=source_font, fill="#607381")
-canvas.save(OUT / "label-fusion.png", format="PNG",
+canvas.save(OUT / "label-fusion-full.png", format="PNG",
             dpi=(300, 300), optimize=True)
 
 # SVG keeps the surrounding text vector-selectable and embeds the panel crop
@@ -297,5 +297,5 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg"
 <text x="226" y="{footer_top + 57}" font-size="17" fill="#607381">It is an in-sample diagnostic, not independent or held-out validation.</text>
 <text x="14" y="{source_y + 14}" font-size="15" fill="#607381">{source_text}</text>
 </g></svg>'''
-(OUT / "label-fusion.svg").write_text(svg, encoding="utf-8")
-print("Rendered separate A-D crop and composed label-fusion PNG/SVG in", OUT)
+(OUT / "label-fusion-full.svg").write_text(svg, encoding="utf-8")
+print("Rendered A-D panel crop and composed label-fusion-full PNG/SVG in", OUT)

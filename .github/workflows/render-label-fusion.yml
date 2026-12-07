@@ -25,9 +25,9 @@ jobs:
         run: python docs/figures/render_label_fusion.py
       - name: Commit rendered figures
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/figures/label-fusion-panels.png docs/figures/label-fusion.png docs/figures/label-fusion.svg
+          git config user.name "Mohamed El Houazer"
+          git config user.email "44327028+mlhzer@users.noreply.github.com"
+          git add docs/figures/label-fusion-panels.png docs/figures/label-fusion-full.png docs/figures/label-fusion-full.svg
           if git diff --cached --quiet; then
             echo "Rendered figure files are unchanged."
             exit 0

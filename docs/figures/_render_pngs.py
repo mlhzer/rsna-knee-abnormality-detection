@@ -1,6 +1,6 @@
 """Render reviewer schematics for GitHub README display.
 
-The label-fusion PNG is rasterized from its editable SVG source. Install the
+The annotated label-fusion-full PNG is rasterized from its editable SVG source. Install the
 optional figures dependencies with: pip install -e ".[figures]".
 The two other diagrams are rendered by Matplotlib.
 """
@@ -70,8 +70,8 @@ def render_original_vs_adapted():
 
 
 def render_label_fusion():
-    source = OUT / "label-fusion.svg"
-    target = OUT / "label-fusion.png"
+    source = OUT / "label-fusion-full.svg"
+    target = OUT / "label-fusion-full.png"
     if not source.exists():
         raise FileNotFoundError(f"Missing editable SVG source: {source}")
     cairosvg.svg2png(url=str(source), write_to=str(target), output_width=2400)
