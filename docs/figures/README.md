@@ -1,16 +1,14 @@
 # Figures
 
-Reviewer-facing schematics. They contain **no** medical images, study identifiers, competition CSVs, or model weights.
+Reviewer-facing scientific schematics. They contain **no** medical images, study identifiers, competition CSVs, or model weights.
 
 | File | Purpose |
 | --- | --- |
 | [original-vs-adapted.png](original-vs-adapted.png) | Separates adapted scoring entries from original engineering work |
-| [label-fusion.png](label-fusion.png) | High-resolution methodology diagram, generated from the editable [label-fusion.svg](label-fusion.svg) |
+| [label-fusion.png](label-fusion.png) | Publication-style four-stage view of the implemented label-fusion method |
 | [warmstart-mil.png](warmstart-mil.png) | Slice-attention MIL research schematic |
 
-The label-fusion SVG is the source of truth. To regenerate the PNGs, install the optional figures dependency and run:
+The label-fusion figure is generated from the editable Python drawing source [render_label_fusion.py](render_label_fusion.py). It exports a high-resolution PNG for the README and a vector SVG. Regenerate both with:
 
-    pip install -e ".[figures]"
-    python docs/figures/_render_pngs.py
-
-The label-fusion PNG is exported at 2,400 px wide for README display.
+    pip install "matplotlib>=3.8"
+    python docs/figures/render_label_fusion.py
